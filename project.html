@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects — Atharva 3D Creator</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+:root {
+    --purple: #a9008e;
+    --purple-glow: rgba(169, 0, 142, 0.35);
+    --page: #080808;
+    --card-bg: rgba(18, 18, 22, 0.9);
+    --card-border: rgba(255, 255, 255, 0.09);
+    --color-text: #f0f4f8;
+    --color-muted: #8794a0;
+    --details-em: #ffffff;
+    --divider: rgba(255, 255, 255, 0.08);
+    --surface: rgba(255, 255, 255, 0.05);
+    --surface-hover: rgba(255, 255, 255, 0.12);
+    --burger-line: #ffffff;
+    --btn-primary-bg: #ffffff;
+    --btn-primary-text: #080808;
+    --icon-btn-bg: rgba(255, 255, 255, 0.08);
+    --icon-btn-color: #f0f4f8;
+}
+
+body.light {
+    --page: #e8eaee;
+    --card-bg: #ffffff;
+    --card-border: rgba(0, 0, 0, 0.08);
+    --color-text: #1a1e24;
+    --color-muted: #64748b;
+    --details-em: #0f172a;
+    --divider: #e2e8f0;
+    --surface: #f1f5f9;
+    --surface-hover: #e2e8f0;
+    --purple: #7b5cf5;
+    --purple-glow: rgba(123, 92, 245, 0.3);
+    --burger-line: #1a1e24;
+    --btn-primary-bg: #1a1e24;
+    --btn-primary-text: #ffffff;
+    --icon-btn-bg: rgba(0, 0, 0, 0.05);
+    --icon-btn-color: #1a1e24;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--page);
+    color: var(--color-text);
+    font-family: 'Kanit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.35s ease, color 0.35s ease;
+    position: relative;
+}
+
+/* Ambient glow background effects */
+.bg-ambient {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.glow-orb-1 {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    top: -10%;
+    right: -10%;
+    background: radial-gradient(circle, rgba(169, 0, 142, 0.12), transparent 70%);
+    filter: blur(100px);
+}
+
+.glow-orb-2 {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    bottom: 5%;
+    left: -10%;
+    background: radial-gradient(circle, rgba(115, 130, 145, 0.15), transparent 70%);
+    filter: blur(120px);
+}
+
+/* Noise overlay */
+.noise {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
+}
+
+button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+}
+
+.burger {
+    position: fixed;
+    z-index: 60;
+    top: 26px;
+    left: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s, border-color 0.3s;
+}
+
+.burger:hover {
+    transform: scale(1.06);
+    background: var(--surface-hover);
+}
+
+.burger-bar {
+    width: 24px;
+    height: 2.5px;
+    background-color: var(--burger-line);
+    border-radius: 4px;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.25s ease,
+                background-color 0.3s ease;
+    transform-origin: center;
+}
+
+.burger.open .burger-bar:nth-child(1) {
+    transform: translateY(8.5px) rotate(45deg);
+}
+
+.burger.open .burger-bar:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+}
+
+.burger.open .burger-bar:nth-child(3) {
+    transform: translateY(-8.5px) rotate(-45deg);
+}
+
+.background {
+    position: fixed;
+    z-index: 40;
+    top: 54px;
+    left: 56px;
+    transform: translate(-50%, -50%);
+    width: 70px;
+    height: 70px;
+    background: rgba(8, 8, 12, 0.96);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    transition: width 0.65s cubic-bezier(0.77, 0, 0.175, 1),
+                height 0.65s cubic-bezier(0.77, 0, 0.175, 1),
+                opacity 0.5s ease,
+                background-color 0.35s ease;
+}
+
+body.light .background {
+    background: rgba(240, 243, 248, 0.97);
+}
+
+.background.open {
+    width: 300vmax;
+    height: 300vmax;
+    opacity: 1;
+    pointer-events: all;
+}
+
+.menu {
+    position: fixed;
+    z-index: 50;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s, visibility 0.25s;
+    pointer-events: none;
+}
+
+.menu.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: all;
+}
+
+.menu nav {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding-left: 10vw;
+    gap: 4px;
+}
+
+.menu nav:hover > a {
+    opacity: 0.25;
+}
+
+.menu nav > a:hover {
+    opacity: 1;
+    transform: translateX(12px);
+    color: var(--purple);
+}
+
+.menu a {
+    color: #f9f9f9;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 600;
+    padding: 6px 0;
+    text-decoration: none;
+    text-transform: capitalize;
+    letter-spacing: .02em;
+    opacity: 0;
+    cursor: pointer;
+    transition: opacity 0.3s ease, transform 0.3s ease, color 0.3s ease;
+}
+
+body.light .menu a {
+    color: #1a1e24;
+}
+
+.menu.open a {
+    opacity: 1;
+}
+
+.appear {
+    animation: appear 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.top-actions {
+    position: fixed;
+    top: 26px;
+    right: 32px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border: 1px solid var(--card-border);
+    border-radius: 100px;
+    background: var(--card-bg);
+    color: var(--color-muted);
+    cursor: pointer;
+    font-family: inherit;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+    transition: color 0.25s, background 0.25s, border-color 0.25s;
+}
+
+.theme-toggle:hover {
+    color: var(--color-text);
+    background: var(--surface-hover);
+}
+
+.theme-toggle i[data-lucide] {
+    width: 16px;
+    height: 16px;
+}
+
+.theme-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+
+.switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    background: #3a4149;
+    transition: background 0.25s;
+}
+
+.switch span {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    transition: left 0.25s;
+}
+
+.switch.on {
+    background: var(--purple);
+}
+
+.switch.on span {
+    left: 18px;
+}
+
+.main-content {
+    position: relative;
+    z-index: 2;
+    padding: 120px 24px 80px;
+    max-width: 1300px;
+    margin: 0 auto;
+    transition: filter 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.main-content.open {
+    filter: blur(12px);
+    pointer-events: none;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.section-tag {
+    display: inline-block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .25em;
+    color: var(--purple);
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.section-title {
+    font-size: clamp(38px, 6vw, 68px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    line-height: 1;
+    background: linear-gradient(180deg, #ffffff 0%, #c9d5dc 60%, #7d8790 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.light .section-title {
+    background: linear-gradient(180deg, #181c22 0%, #3a4550 50%, #7d8b99 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.section-desc {
+    max-width: 520px;
+    margin: 14px auto 0;
+    font-size: 14px;
+    color: var(--color-muted);
+    line-height: 1.6;
+    font-weight: 300;
+}
+
+/* Projects 2-column grid container */
+.projects-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--card-border);
+    border-radius: 30px;
+    padding: 16px;
+    width: 100%;
+    transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+    border-color: rgba(169, 0, 142, 0.4);
+}
+
+body.light .card {
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.06);
+}
+
+body.light .card:hover {
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.12);
+}
+
+/* Accurately aligned photo wrapper without negative margin bleed */
+.image-wrapper {
+    position: relative;
+    width: 100%;
+    height: 250px;
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--surface);
+    flex-shrink: 0;
+}
+
+.image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+.card:hover .image {
+    transform: scale(1.06);
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    padding: 22px 10px 10px;
+    color: var(--color-text);
+}
+
+h2, h3 {
+    font-weight: 400;
+}
+
+h2 {
+    margin-bottom: 4px;
+    font-size: clamp(22px, 2.2vw, 26px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+h3 {
+    font-size: 13px;
+    margin: 0 0 12px;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-weight: 500;
+}
+
+p {
+    color: var(--color-muted);
+    margin: 0 0 18px;
+    font-size: 14px;
+    line-height: 1.6;
+    flex-grow: 1;
+    white-space: normal;
+}
+
+.read-more {
+    display: none;
+}
+
+.details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.item {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--color-muted);
+    background: var(--surface);
+    padding: 6px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--card-border);
+}
+
+.item i[data-lucide] {
+    width: 14px;
+    height: 14px;
+    color: var(--purple);
+}
+
+em {
+    font-style: normal;
+    color: var(--details-em);
+    font-weight: 600;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: auto;
+}
+
+.primary-btn {
+    flex: 1 1 auto;
+    border: 0;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    font-family: inherit;
+    font-weight: 600;
+    border-radius: 100px;
+    padding: 0 20px;
+    height: 46px;
+    font-size: 13px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    background: var(--purple);
+    color: #ffffff;
+}
+
+.icon-btn {
+    position: relative;
+    border: 1px solid var(--card-border);
+    color: var(--icon-btn-color);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    height: 46px;
+    width: 46px;
+    min-width: 46px;
+    background: var(--icon-btn-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: transform 0.25s, background 0.25s, color 0.25s;
+}
+
+.icon-btn i[data-lucide] {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.2s;
+}
+
+.icon-btn:hover {
+    transform: scale(1.08);
+    background: var(--purple);
+    color: #ffffff;
+}
+
+.icon-btn.liked i[data-lucide] {
+    fill: #e11d48;
+    color: #e11d48;
+}
+
+@media (max-width: 860px) {
+    .projects-container {
+        grid-template-columns: 1fr;
+        max-width: 600px;
+    }
+}
+
+@media (max-width: 500px) {
+    .burger {
+        top: 18px;
+        left: 18px;
+        width: 50px;
+        height: 50px;
+    }
+
+    .top-actions {
+        top: 18px;
+        right: 18px;
+    }
+
+    .main-content {
+        padding-top: 100px;
+    }
+
+    .image-wrapper {
+        height: 200px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Ambient background glow -->
+<div class="bg-ambient">
+    <div class="glow-orb-1"></div>
+    <div class="glow-orb-2"></div>
+</div>
+<div class="noise"></div>
+
+<!-- 3-LINE ANIMATED BURGER BUTTON -->
+<button class="burger" id="burgerBtn" aria-label="Toggle navigation menu">
+    <span class="burger-bar"></span>
+    <span class="burger-bar"></span>
+    <span class="burger-bar"></span>
+</button>
+
+<!-- RADIAL EXPANDING BACKGROUND -->
+<div class="background" id="menuBackground"></div>
+
+<!-- OVERLAY NAVIGATION -->
+<div class="menu" id="overlayMenu">
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#skill">Skill</a>
+        <a href="#project">Project</a>
+        <a href="#education">Education</a>
+        <a href="#certification">Certification</a>
+        <a href="#contact">Contact</a>
+    </nav>
+</div>
+
+<!-- THEME SWITCHER -->
+<div class="top-actions">
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode" aria-pressed="false">
+        <i data-lucide="moon"></i>
+        <span class="theme-label">Light Mode</span>
+        <span class="switch"><span></span></span>
+    </button>
+</div>
+
+<main class="main-content" id="mainContent">
+
+    <header class="section-header">
+        <span class="section-tag">Featured Works</span>
+        <h1 class="section-title">Selected Projects</h1>
+        <p class="section-desc">A showcase of interactive WebGL experiences, 3D worlds, procedural engines, and spatial creative coding.</p>
+    </header>
+
+    <div class="projects-container">
+
+        <!-- CARD 1: Cyber Odyssey 3D -->
+        <article class="card">
+            <div class="image-wrapper">
+                <img class="image" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=80" alt="Cyber Odyssey 3D Artwork">
+            </div>
+            <div class="content">
+                <h2>Cyber Odyssey</h2>
+                <h3>Interactive 3D / WebGL</h3>
+                <p>An immersive real-time WebGL cyber world built with custom GLSL volumetric lighting, bloom passes, and procedural shaders running at a locked 60 FPS.</p>
+                <a class="read-more">Read more</a>
+                <div class="details">
+                    <span class="item">
+                        <i data-lucide="layers"></i>
+                        <em>Three.js</em>
+                    </span>
+                    <span class="item">
+                        <i data-lucide="cpu"></i>
+                        <em>GLSL Shaders</em>
+                    </span>
+                    <span class="item">
+                        <i data-lucide="activity"></i>
+                        <em>60 FPS</em>
+                    </span>
+                </div>
+                <div class="buttons">
+                    <a href="#project-details-1" class="primary-btn">
+                        Explore Live
+                        <i data-lucide="arrow-up-right"></i>
+                    </a>
+                    <button class="icon-btn" aria-label="Save project to favorites">
+                        <i data-lucide="heart"></i>
+                    </button>
+                </div>
+            </div>
+        </article>
+
+        <!-- CARD 2: NeoBlade XR -->
+        <article class="card">
+            <div class="image-wrapper">
+                <img class="image" src="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1000&q=80" alt="NeoBlade XR Showcase">
+            </div>
+            <div class="content">
+                <h2>NeoBlade XR</h2>
+                <h3>WebXR / Physics Sim</h3>
+                <p>A WebXR physics laboratory featuring rigid-body kinematics, spatial audio triangulation, and real-time ray-traced shadows tailored for headsets and desktop.</p>
+                <a class="read-more">Read more</a>
+                <div class="details">
+                    <span class="item">
+                        <i data-lucide="glasses"></i>
+                        <em>WebXR API</em>
+                    </span>
+                    <span class="item">
+                        <i data-lucide="atom"></i>
+                        <em>Cannon.js</em>
+                    </span>
+                    <span class="item">
+                        <i data-lucide="zap"></i>
+                        <em>VR Ready</em>
+                    </span>
+                </div>
+                <div class="buttons">
+                    <a href="#project-details-2" class="primary-btn">
+                        Launch Demo
+                        <i data-lucide="arrow-up-right"></i>
+                    </a>
+                    <button class="icon-btn" aria-label="Save project to favorites">
+                        <i data-lucide="heart"></i>
+                    </button>
+                </div>
+            </div>
+        </article>
+
+        <!-- CARD 3: HoloSphere Generative -->
+        <article class="card">
+            <div class="image-wrapper">
+                <img class="image" src="https://images.unsplash.com/photo-1633493106115-0d04c3d4f8fb?auto=format&fit=crop&w=1000&q=80" alt="HoloSphere Generative Visualizer">
+            </div>
+            <div class="content">
+                <h2>HoloSphere AI</h2>
+                <h3>Generative Art / Audio</h3>
+                <p>Procedurally computed point cloud visualizer modulating dynamic vertex displacements driven by Web Audio FFT frequency bands and spatial harmonics.</p>
+                <a class="read-more">Read more</a>
+                <div class="details">
+                    <span class="item">
+                        <i data-lucide="music"></i>
+                        <em>Web Audio API</em>
+                    </span>
+                    <span class="item">
+                        <i data-lucide="sparkles"></i>
+                        <em>Particles</em>
+                    </span>
+                    <span class="item">
+                        <i data-lucide="orbit"></i>
+                        <em>Spatial 3D</em>
+                    </span>
+                </div>
+                <div class="buttons">
+                    <a href="#project-details-3" class="primary-btn">
+                        View System
+                        <i data-lucide="arrow-up-right"></i>
+                    </a>
+                    <button class="icon-btn" aria-label="Save project to favorites">
+                        <i data-lucide="heart"></i>
+                    </button>
+                </div>
+            </div>
+        </article>
+
+        <!-- CARD 4: VoxelVerse Engine -->
+        <article class="card">
+            <div class="image-wrapper">
+                <img class="image" src="https://images.unsplash.com/photo-1618172193763-c511deb635ca?auto=format&fit=crop&w=1000&q=80" alt="VoxelVerse Engine Simulation">
+            </div>
+            <div class="content">
+                <h2>VoxelVerse Core</h2>
+                <h3>Game Engine / WebAssembly</h3>
+                <p>Infinite procedurally generated voxel terrain engine compiled from high-performance C++ into WebAssembly with multi-threaded chunk meshing algorithms.</p>
+                <a class="read-more">Read more</a>
+                <div class="details">
+                    <span class="item">
+                        <i data-lucide="binary"></i>
+                        <em>C++ / WASM</em>
+                    </span>
+                    <span class="item">
+                        <i data-lucide="box"></i>
+                        <em>Voxel Meshing</em>
+                    </span>
+                    <span class="item">
+                        <i data-lucide="git-branch"></i>
+                        <em>Open Source</em>
+                    </span>
+                </div>
+                <div class="buttons">
+                    <a href="#project-details-4" class="primary-btn">
+                        Source Code
+                        <i data-lucide="arrow-up-right"></i>
+                    </a>
+                    <button class="icon-btn" aria-label="Save project to favorites">
+                        <i data-lucide="heart"></i>
+                    </button>
+                </div>
+            </div>
+        </article>
+
+    </div>
+</main>
+
+<script>
+/* ================= CIRCULAR EXPANDING MENU LOGIC ================= */
+const burger = document.getElementById("burgerBtn");
+const bg = document.getElementById("menuBackground");
+const menu = document.getElementById("overlayMenu");
+const content = document.getElementById("mainContent");
+const menuLinks = document.querySelectorAll(".menu nav a");
+
+let isMenuOpen = false;
+
+function toggleMenu() {
+    isMenuOpen = !isMenuOpen;
+    burger.classList.toggle("open", isMenuOpen);
+    bg.classList.toggle("open", isMenuOpen);
+    menu.classList.toggle("open", isMenuOpen);
+    content.classList.toggle("open", isMenuOpen);
+
+    menuLinks.forEach((link, index) => {
+        if (isMenuOpen) {
+            link.classList.add("appear");
+            link.style.animationDelay = `0.${index + 1}s`;
+        } else {
+            link.classList.remove("appear");
+            link.style.animationDelay = "";
+        }
+    });
+}
+
+burger.addEventListener("click", toggleMenu);
+
+menuLinks.forEach(link => {
+    link.addEventListener("click", () => {
+        if (isMenuOpen) toggleMenu();
+    });
+});
+
+/* ================= THEME SWITCH LOGIC ================= */
+const themeToggle = document.getElementById("themeToggle");
+const themeSwitch = themeToggle.querySelector(".switch");
+const themeLabel = themeToggle.querySelector(".theme-label");
+
+themeToggle.addEventListener("click", () => {
+    const on = themeSwitch.classList.toggle("on");
+    themeToggle.setAttribute("aria-pressed", on);
+    document.body.classList.toggle("light", on);
+    themeLabel.textContent = on ? "Dark Mode" : "Light Mode";
+});
+
+/* ================= FAVORITE BUTTON TOGGLE ================= */
+document.querySelectorAll(".icon-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        btn.classList.toggle("liked");
+    });
+});
+
+/* Initialize Lucide SVG Icons */
+lucide.createIcons();
+</script>
+
+</body>
+</html>
